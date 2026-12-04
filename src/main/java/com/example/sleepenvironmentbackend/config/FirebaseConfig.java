@@ -18,7 +18,7 @@ public class FirebaseConfig {
     @Bean
     public Firestore firestore() throws IOException {
         if (FirebaseApp.getApps().isEmpty()) {
-            try (InputStream in = new ClassPathResource("serviceAccountKey.json").getInputStream()) {
+            try (InputStream in = new ClassPathResource("android-project-950e5-firebase-adminsdk-fbsvc-dde92e57f1.json").getInputStream()) {
                 FirebaseOptions options = FirebaseOptions.builder()
                         .setCredentials(GoogleCredentials.fromStream(in))
                         .build();
