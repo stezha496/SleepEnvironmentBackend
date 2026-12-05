@@ -18,16 +18,21 @@ public class SensorReadingService {
         this.db = db;
     }
 
-    // One document by its ID
-    public SensorReading getById(String id) throws ExecutionException, InterruptedException {
-        DocumentSnapshot doc = db.collection(COLLECTION).document(id).get().get();
+    // Shared path: sensorReadings/users/{uuid}
+    // Helper method
+    private CollectionReference userReadings(String uuid) {
+        return db.collection("sensorReadings").document("users").collection(uuid);
+    }
+
+    // One reading by document ID (now needs the uuid too)
+    public SensorReading getById(String uuid, String id) throws ExecutionException, InterruptedException {
+        DocumentSnapshot doc = userReadings(uuid).document(id).get().get();
         return doc.exists() ? doc.toObject(SensorReading.class) : null;
     }
 
-    // Most recent reading for a given uuid
+    // Most recent reading for a user
     public SensorReading getLatestForUser(String uuid) throws ExecutionException, InterruptedException {
-        QuerySnapshot snap = db.collection(COLLECTION)
-                .whereEqualTo("uuid", uuid)
+        QuerySnapshot snap = userReadings(uuid)
                 .orderBy("timestamp", Query.Direction.DESCENDING)
                 .limit(1)
                 .get().get();
@@ -37,8 +42,7 @@ public class SensorReadingService {
 
     // All readings for one user, newest first
     public List<SensorReading> getAllForUser(String uuid) throws ExecutionException, InterruptedException {
-        QuerySnapshot snap = db.collection(COLLECTION)
-                .whereEqualTo("uuid", uuid)
+        QuerySnapshot snap = userReadings(uuid)
                 .orderBy("timestamp", Query.Direction.DESCENDING)
                 .get().get();
 

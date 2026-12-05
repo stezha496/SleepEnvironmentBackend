@@ -17,24 +17,27 @@ public class SensorReadingController {
         this.service = service;
     }
 
-    // Get readings by ID
-    @GetMapping("/{id}")
-    public ResponseEntity<SensorReading> getById(@PathVariable String id) throws Exception {
-        SensorReading r = service.getById(id);
-        return r != null ? ResponseEntity.ok(r) : ResponseEntity.notFound().build();
+    // GET /api/readings/user/{uuid}
+    // All readings for a user, newest first
+    @GetMapping("/user/{uuid}")
+    public List<SensorReading> getAllByUser(@PathVariable String uuid) throws Exception {
+        return service.getAllForUser(uuid);
     }
 
-    // Get most recent reading by ID
-    @GetMapping("/latest")
-    public ResponseEntity<SensorReading> latest(@RequestParam String uuid) throws Exception {
+    // GET /api/readings/user/{uuid}/latest
+    // Most recent reading for a user
+    @GetMapping("/user/{uuid}/latest")
+    public ResponseEntity<SensorReading> latest(@PathVariable String uuid) throws Exception {
         SensorReading r = service.getLatestForUser(uuid);
         return r != null ? ResponseEntity.ok(r) : ResponseEntity.notFound().build();
     }
 
-    // GET /api/readings/user/h1ztXPRevUMpalRCN7tePsdYTur2
-    // Get all readings for a specific user
-    @GetMapping("/user/{uuid}")
-    public List<SensorReading> getAllByUser(@PathVariable String uuid) throws Exception {
-        return service.getAllForUser(uuid);
+    // GET /api/readings/user/{uuid}/{id}
+    // One reading by its document ID
+    @GetMapping("/user/{uuid}/{id}")
+    public ResponseEntity<SensorReading> getById(@PathVariable String uuid,
+                                                 @PathVariable String id) throws Exception {
+        SensorReading r = service.getById(uuid, id);
+        return r != null ? ResponseEntity.ok(r) : ResponseEntity.notFound().build();
     }
 }
